@@ -18,6 +18,10 @@ Usage :
   python zi2_imager.py            -> interface sur http://127.0.0.1:8050
   python zi2_imager.py --sim     -> mode simulation (sans HF2LI, pour tester)
   python zi2_imager.py --diag    -> diagnostic connexion + nœuds du module DAQ
+
+Licence : GNU GPL-3.0 ou, au choix, CeCILL v2.1 (voir README.md et LICENSE).
+Hommage : Zi² a été créé au CNRS/INL en 2020 par Adrianos Sidiras Galante,
+dont le travail est à l'origine directe de ce logiciel.
 """
 
 import json

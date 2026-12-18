@@ -30,6 +30,23 @@ pip install numpy zhinst gwyfile   # gwyfile optionnel (export .gwy Gwyddion)
 - Interface web locale (navigateur) : canvas par canal, image qui se construit ligne par ligne, trace/retrace/both, colormaps, canaux au choix (r, theta, x, y, frequency, auxin).
 - Sauvegarde automatique à la fin de chaque image : `.npz` (numpy) + `.json` (métadonnées) + `.gwy` (Gwyddion, si `gwyfile` installé) dans `saved_data/`.
 
+## Crédits
+
+Zi² est né en 2020 au laboratoire [INL](https://inl.cnrs.fr) (CNRS, Villeneuve-d'Ascq) : **Adrianos Sidiras Galante** en a écrit la version originale, avec David Albertini, pour l'imagerie AFM multicanal sur HF2LI. Toute la filiation de Zi² v2 — l'idée de rasteriser dans l'instrument, la synchronisation TTL SOL/SOF, le suivi des demodulateurs — vient directement de son travail. Zi² v2 n'existerait pas sans lui : ce logiciel est construit sur ses épaules, et s'appelle Zi² en son honneur.
+
+- Zi² v1 : [github.com/UnlikelyBuddy1/ZI2](https://github.com/UnlikelyBuddy1/ZI2) (Adrianos Sidiras Galante & David Albertini, INL 2020)
+- Zi² v2 : refonte multithread, interface web temps réel et mémoire bornée, par David Albertini.
+
+## Licence
+
+Copyright © 2020 Adrianos Sidiras Galante & David Albertini (CNRS, INL)
+
+Ce logiciel est un logiciel libre ; vous pouvez le redistribuer et/ou le modifier selon les termes de la **GNU General Public License version 3** (texte intégral dans le fichier [LICENSE](LICENSE)), publiée par la Free Software Foundation.
+
+En tant que logiciel issu du CNRS, il est alternativement mis à disposition sous **CeCILL v2.1** ([www.cecill.info](https://cecill.info/licences/Licence_CeCILL_V2.1-fr.html)), licence libre française compatible GPL-3.0 : vous pouvez choisir celle des deux licences qui convient à votre usage.
+
+En résumé : toute redistribution, et tout travail dérivé, doit rester open source sous GPL-3.0 ou CeCILL.
+
 ## Fichiers
 - `zi2_imager.py` — backend + serveur web (port 8050, local uniquement)
 - `index.html` — interface
