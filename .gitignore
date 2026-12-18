@@ -1,0 +1,5 @@
+__pycache__/
+zi2_config.json
+saved_data/
+logs/
+*.pyc
