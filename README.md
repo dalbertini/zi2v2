@@ -32,7 +32,7 @@ pip install numpy zhinst gwyfile   # gwyfile optionnel (export .gwy Gwyddion)
 
 ## Crédits
 
-Zi² est né en 2020 au laboratoire [INL](https://inl.cnrs.fr) (CNRS, Villeneuve-d'Ascq) : **Adrianos Sidiras Galante** en a écrit la version originale, avec David Albertini, pour l'imagerie AFM multicanal sur HF2LI. Toute la filiation de Zi² v2 — l'idée de rasteriser dans l'instrument, la synchronisation TTL SOL/SOF, le suivi des demodulateurs — vient directement de son travail. Zi² v2 n'existerait pas sans lui : ce logiciel est construit sur ses épaules, et s'appelle Zi² en son honneur.
+Zi² est né en 2020 au laboratoire [INL](https://inl.cnrs.fr) (CNRS, Villeurbanne) : **Adrianos Sidiras Galante** en a écrit la version originale, avec David Albertini, pour l'imagerie AFM multicanal sur HF2LI. Toute la filiation de Zi² v2 — l'idée de rasteriser dans l'instrument, la synchronisation TTL SOL/SOF, le suivi des demodulateurs — vient directement de son travail. Zi² v2 n'existerait pas sans lui : ce logiciel est construit sur ses épaules, et s'appelle Zi² en son honneur.
 
 - Zi² v1 : [github.com/UnlikelyBuddy1/ZI2](https://github.com/UnlikelyBuddy1/ZI2) (Adrianos Sidiras Galante & David Albertini, INL 2020)
 - Zi² v2 : refonte multithread, interface web temps réel et mémoire bornée, par David Albertini.
