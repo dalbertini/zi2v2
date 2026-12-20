@@ -499,8 +499,12 @@ class Handler(BaseHTTPRequestHandler):
     html = ""
 
     def log_message(self, fmt, *a):
-        # journalise chaque requête HTTP (diagnostic Arrêter)
-        print(f"[{time.strftime('%H:%M:%S')}] HTTP {self.address_string()} {fmt % a}",
+        # journalise les requêtes HTTP utiles, mais pas le polling /data et /state
+        # (toutes les 200 ms, ça noierait la console et le journal)
+        line = fmt % a
+        if "GET /data" in line or "GET /state" in line:
+            return
+        print(f"[{time.strftime('%H:%M:%S')}] HTTP {self.address_string()} {line}",
               flush=True)
 
     def _json(self, obj, code=200):

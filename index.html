@@ -12,7 +12,14 @@
   *{box-sizing:border-box}
   body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt)}
   .app{display:flex;height:100vh}
-  .side{width:340px;min-width:300px;background:var(--panel);padding:14px;overflow-y:auto;border-right:1px solid #262b36}
+  .side{width:340px;min-width:300px;background:var(--panel);padding:14px;border-right:1px solid #262b36;display:flex;flex-direction:column}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tab{flex:1;background:var(--panel2);color:var(--mut);padding:8px 0;font-weight:600}
+  .tab.active{background:var(--acc);color:#08131f}
+  .panel{flex:1;overflow-y:auto}
+  .panel.hidden{display:none}
+  .journal-box{display:flex;flex-direction:column;flex:1;min-height:0}
+  .journal-box .logs{flex:1;min-height:0;overflow-y:auto}
   .main{flex:1;display:flex;flex-direction:column}
   h1{font-size:17px;margin:0 0 2px;color:var(--acc);letter-spacing:.5px}
   .sub{color:var(--mut);font-size:12px;margin-bottom:12px}
@@ -35,6 +42,11 @@
   .chan button{flex:0 0 30px;background:#3a2b2b;color:#ff9a9a;border-radius:7px}
   .check{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--txt)}
   .topbar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid #262b36}
+  .topbar .right{margin-left:auto;text-align:right;font-size:11px;color:var(--mut);line-height:1.5}
+  .topbar .right b{color:var(--txt)}
+  .dev-badge{display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 8px;border-radius:20px;
+    background:#22303f;color:var(--acc);font-size:11px;font-weight:600;letter-spacing:.5px}
+  .dev-badge.sim{background:#33290f;color:var(--warn)}
   .stat{font-size:12px;color:var(--mut)}
   .stat b{color:var(--txt)}
   .dot{width:10px;height:10px;border-radius:50%;background:#555}
@@ -51,10 +63,16 @@
 <body>
 <div class="app">
   <aside class="side">
-    <h1>Zi² v2</h1>
+    <h1>Zi² v2<span class="dev-badge" id="devBadge">…</span></h1>
     <div class="sub">Imagerie AFM HF2LI — TTL synchronisé</div>
     <div class="errbox" id="errbox"></div>
 
+    <div class="tabs">
+      <button class="tab active" id="tab-imag" onclick="showTab('imag')">Imagerie</button>
+      <button class="tab" id="tab-log" onclick="showTab('log')">Journal</button>
+    </div>
+
+    <div class="panel" id="p-imag">
     <fieldset>
       <legend>Acquisition</legend>
       <button class="btn-start" id="btnStart" onclick="startAcq()">Démarrer</button>
@@ -90,12 +108,15 @@
       <div class="stat" style="margin-top:8px">Formats : NPZ + JSON (+ GWY si installé)</div>
     </fieldset>
 
-    <fieldset>
+    <button class="btn" style="width:100%" onclick="applyConf()">Appliquer les réglages</button>
+    </div>
+
+    <div class="panel hidden" id="p-log">
+    <fieldset class="journal-box">
       <legend>Journal</legend>
       <div class="logs" id="logs"></div>
     </fieldset>
-
-    <button class="btn" style="width:100%" onclick="applyConf()">Appliquer les réglages</button>
+    </div>
   </aside>
 
   <div class="main">
@@ -104,7 +125,11 @@
       <span class="stat">État : <b id="stateTxt">idle</b></span>
       <span class="stat">Images : <b id="frameTxt">0</b></span>
       <span class="stat">Lignes : <b id="lineTxt">0</b></span>
-      <span class="stat" id="verTxt"></span>
+      <div class="right">
+        <div id="verTxt"></div>
+        <div>GPL-3.0 / CeCILL · © David Albertini (CNRS · INL)</div>
+        <div>développé avec <b>Vibe</b> (Mistral AI)</div>
+      </div>
     </div>
     <div class="canvas-area" id="area"></div>
   </div>
@@ -141,6 +166,14 @@ let chanCfg=[];
 
 function key(c){return "demod"+c.demod+"_"+c.signal;}
 
+/* ---------- onglets ---------- */
+function showTab(name){
+  document.getElementById("p-imag").classList.toggle("hidden",name!=="imag");
+  document.getElementById("p-log").classList.toggle("hidden",name!=="log");
+  document.getElementById("tab-imag").classList.toggle("active",name==="imag");
+  document.getElementById("tab-log").classList.toggle("active",name==="log");
+}
+
 /* ---------- réglages ---------- */
 async function getState(){
   const r=await fetch("/state"); const s=await r.json();
@@ -153,7 +186,10 @@ async function getState(){
   document.getElementById("autosave").checked=!!conf.autosave;
   chanCfg=JSON.parse(JSON.stringify(conf.channels||[]));
   renderChanEditor(); rebuildCards();
-  document.getElementById("verTxt").textContent="Data Server "+(s.version||"?");
+  document.getElementById("verTxt").textContent=(s.version==="simulation"?"":"Data Server "+(s.version||"?"));
+  const db=document.getElementById("devBadge");
+  if(s.version==="simulation"){db.textContent="simulation";db.classList.add("sim");}
+  else{db.textContent=conf.device||"?";db.classList.remove("sim");}
   document.getElementById("frameTxt").textContent=s.frame_count||0;
   setState(s.status,s.error);
 }
@@ -272,7 +308,8 @@ async function pollData(){
     setState(d.status,d.error);
     document.getElementById("frameTxt").textContent=d.frame_count||0;
     document.getElementById("lineTxt").textContent=d.line_count||0;
-    if(d.version) document.getElementById("verTxt").textContent=(d.version==="simulation"?"Mode simulation":"Data Server "+d.version);
+    if(d.version && d.version!=="simulation") document.getElementById("verTxt").textContent="Data Server "+d.version;
+    else if(d.version==="simulation") document.getElementById("verTxt").textContent="";
     if(d.logs) document.getElementById("logs").textContent=d.logs.join("\n");
     size=d.size; const rows=size*2, mode=d.mode||"trace", cmap=document.getElementById("cmap").value;
     for(const k in d.channels){
